@@ -15,16 +15,39 @@ if(isset($_POST['update']))
     $last_name  = $_POST['last_name'];
     $email      = $_POST['email'];
 
-    mysqli_query($conn,
-    "UPDATE users SET
-     first_name='$first_name',
-     last_name='$last_name',
-     email='$email'
-     WHERE id=$id");
+    if(empty($first_name))
+    {
+        die("First Name is required");
+    }
+
+    if(empty($email))
+    {
+        die("Email is required");
+    }
+
+    if(!filter_var($email, FILTER_VALIDATE_EMAIL))
+    {
+        die("Invalid Email");
+    }
+
+    $stmt = $conn->prepare(
+    "UPDATE users
+    SET first_name=?, last_name=?, email=?
+    WHERE id=?"
+    );
+
+    $stmt->bind_param(
+    "sssi",
+    $first_name,
+    $last_name,
+    $email,
+    $id
+    );
+
+    $stmt->execute();
 
     header("Location: users.php");
 }
-
 ?>
 
 <!DOCTYPE html>

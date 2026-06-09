@@ -5,23 +5,44 @@ include("db.php");
 if(isset($_POST['submit']))
 {
     $first_name = $_POST['first_name'];
-    $last_name  = $_POST['last_name'];
-    $email      = $_POST['email'];
-    $password   = password_hash($POST['password'],PASSWORD_DEFAULT);
+$last_name  = $_POST['last_name'];
+$email      = $_POST['email'];
+$password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    $sql = "INSERT INTO users
-            (first_name,last_name,email,password)
-            VALUES
-            ('$first_name','$last_name','$email','$password')";
+/* Validation */
 
-    if(mysqli_query($conn,$sql))
-    {
-        echo "<script>alert('Registration Successful');</script>";
-    }
-    else
-    {
-        echo "Error: " . mysqli_error($conn);
-    }
+if(empty($first_name))
+{
+    die("First name is required");
+}
+
+if(empty($email))
+{
+    die("Email is required");
+}
+
+if(!filter_var($email,FILTER_VALIDATE_EMAIL))
+{
+    die("Invalid Email");
+}
+
+/* Prepared Statement */
+
+$stmt = $conn->prepare(
+"INSERT INTO users(first_name,last_name,email,password)
+VALUES (?,?,?,?)"
+);
+
+$stmt->bind_param(
+"ssss",
+$first_name,
+$last_name,
+$email,
+$password
+);
+
+$stmt->execute();
+  
 }
 
 ?>
