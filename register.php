@@ -5,44 +5,53 @@ include("db.php");
 if(isset($_POST['submit']))
 {
     $first_name = $_POST['first_name'];
-$last_name  = $_POST['last_name'];
-$email      = $_POST['email'];
-$password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    $last_name  = $_POST['last_name'];
+    $email      = $_POST['email'];
+    $password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-/* Validation */
+    if(empty($first_name))
+    {
+        die("First name is required");
+    }
 
-if(empty($first_name))
-{
-    die("First name is required");
-}
+    if(empty($email))
+    {
+        die("Email is required");
+    }
 
-if(empty($email))
-{
-    die("Email is required");
-}
+    if(!filter_var($email, FILTER_VALIDATE_EMAIL))
+    {
+        die("Invalid Email");
+    }
 
-if(!filter_var($email,FILTER_VALIDATE_EMAIL))
-{
-    die("Invalid Email");
-}
+    $stmt = $conn->prepare(
+    "INSERT INTO users(first_name,last_name,email,password)
+    VALUES (?,?,?,?)"
+    );
 
-/* Prepared Statement */
+    if(!$stmt)
+    {
+        die("Prepare failed: " . $conn->error);
+    }
 
-$stmt = $conn->prepare(
-"INSERT INTO users(first_name,last_name,email,password)
-VALUES (?,?,?,?)"
-);
+    $stmt->bind_param(
+    "ssss",
+    $first_name,
+    $last_name,
+    $email,
+    $password
+    );
 
-$stmt->bind_param(
-"ssss",
-$first_name,
-$last_name,
-$email,
-$password
-);
+    if($stmt->execute())
+    {
+        echo "<script>alert('Registration Successful');</script>";
+    }
+    else
+    {
+        echo "Error: " . $stmt->error;
+    }
 
-$stmt->execute();
-  
+    $stmt->close();
 }
 
 ?>
